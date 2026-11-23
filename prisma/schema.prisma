@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum TeacherStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  teacherProfile    TeacherProfile?
+  studentProfile    StudentProfile?
+  slots             TimeSlot[]
+  bookingsAsTeacher Booking[]       @relation("TeacherBookings")
+  bookingsAsStudent Booking[]       @relation("StudentBookings")
+}
+
+model TeacherProfile {
+  id         String        @id @default(cuid())
+  userId     String        @unique
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjects   String[]
+  headline   String        @default("")
+  bio        String        @default("")
+  education  String        @default("")
+  hourlyRate Int           @default(0)
+  status     TeacherStatus @default(PENDING)
+  updatedAt  DateTime      @updatedAt
+}
+
+model StudentProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grade         String   @default("")
+  goals         String   @default("")
+  parentContact String   @default("")
+  updatedAt     DateTime @updatedAt
+}
+
+// 老師開放的單一可預約時段；isBooked 用來在預約時做原子性的佔位，避免重複預約
+model TimeSlot {
+  id        String    @id @default(cuid())
+  teacherId String
+  teacher   User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  startAt   DateTime
+  endAt     DateTime
+  isBooked  Boolean   @default(false)
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+
+  @@index([teacherId, startAt])
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  slotId    String
+  slot      TimeSlot      @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  teacherId String
+  teacher   User          @relation("TeacherBookings", fields: [teacherId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User          @relation("StudentBookings", fields: [studentId], references: [id], onDelete: Cascade)
+  status    BookingStatus @default(CONFIRMED)
+  note      String        @default("")
+  createdAt DateTime      @default(now())
+
+  @@index([teacherId, status])
+  @@index([studentId, status])
+}
