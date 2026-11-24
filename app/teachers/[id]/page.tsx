@@ -25,10 +25,9 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   ]);
 
   const profile = teacher?.teacherProfile;
-  // 未核准的老師只有本人看得到自己的頁面（預覽用）
-  if (!teacher || !profile || (profile.status !== "APPROVED" && viewer?.id !== teacher.id)) {
-    notFound();
-  }
+  // 未核准的老師頁面只有本人與管理員看得到（預覽、審核用）
+  const canPreview = viewer?.id === teacher?.id || viewer?.role === "ADMIN";
+  if (!teacher || !profile || (profile.status !== "APPROVED" && !canPreview)) notFound();
 
   const slots = teacher.slots.map((s) => ({ id: s.id, label: formatRange(s.startAt, s.endAt) }));
 

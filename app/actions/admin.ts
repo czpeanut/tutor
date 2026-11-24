@@ -7,6 +7,6 @@ import { requireUser } from "@/lib/session";
 export async function setTeacherStatus(userId: string, status: "APPROVED" | "REJECTED") {
   await requireUser("ADMIN");
   await db.teacherProfile.update({ where: { userId }, data: { status } });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/teachers");
 }

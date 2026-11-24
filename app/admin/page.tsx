@@ -1,87 +1,88 @@
-import type { TeacherStatus } from "@prisma/client";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
-import { TeacherStatusBadge } from "@/components/teacher-status-badge";
-import { ReviewButtons } from "./review-buttons";
 
 export const dynamic = "force-dynamic";
 
-const FILTERS: { value: TeacherStatus; label: string }[] = [
-  { value: "PENDING", label: "待審核" },
-  { value: "APPROVED", label: "已核准" },
-  { value: "REJECTED", label: "未通過" },
-];
-
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default async function AdminOverviewPage() {
   await requireUser("ADMIN");
-  const { status: rawStatus } = await searchParams;
-  const status = FILTERS.find((f) => f.value === rawStatus)?.value ?? "PENDING";
+  const now = new Date();
 
-  const [teachers, counts] = await Promise.all([
-    db.teacherProfile.findMany({
-      where: { status },
-      include: { user: { select: { id: true, name: true, email: true, createdAt: true } } },
-      orderBy: { updatedAt: "desc" },
-    }),
+  const [teacherCounts, studentCount, upcomingCount, completedCount, pending] = await Promise.all([
     db.teacherProfile.groupBy({ by: ["status"], _count: true }),
+    db.user.count({ where: { role: "STUDENT" } }),
+    db.booking.count({ where: { status: "CONFIRMED", slot: { endAt: { gt: now } } } }),
+    db.booking.count({ where: { status: "CONFIRMED", slot: { endAt: { lte: now } } } }),
+    db.teacherProfile.findMany({
+      where: { status: "PENDING" },
+      include: { user: { select: { id: true, name: true, email: true, createdAt: true } } },
+      orderBy: { updatedAt: "asc" },
+      take: 10,
+    }),
   ]);
-  const countOf = (s: TeacherStatus) => counts.find((c) => c.status === s)?._count ?? 0;
+  const countOf = (status: string) => teacherCounts.find((c) => c.status === status)?._count ?? 0;
+  const teacherTotal = teacherCounts.reduce((sum, c) => sum + c._count, 0);
+
+  const stats = [
+    { label: "註冊老師", value: teacherTotal, href: "/admin/teachers" },
+    { label: "待審核老師", value: countOf("PENDING"), href: "/admin/teachers?status=PENDING" },
+    { label: "已核准老師", value: countOf("APPROVED"), href: "/admin/teachers?status=APPROVED" },
+    { label: "註冊學生", value: studentCount },
+    { label: "即將上課", value: upcomingCount },
+    { label: "已完成課程", value: completedCount },
+  ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">老師審核</h1>
-      <div className="flex gap-2">
-        {FILTERS.map((f) => (
-          <a
-            key={f.value}
-            href={`/admin?status=${f.value}`}
-            className={f.value === status ? "btn-primary" : "btn-secondary"}
-          >
-            {f.label}（{countOf(f.value)}）
-          </a>
-        ))}
-      </div>
-
-      {teachers.length === 0 ? (
-        <p className="card text-center text-sm text-slate-500">沒有資料。</p>
-      ) : (
-        <ul className="space-y-4">
-          {teachers.map((t) => (
-            <li key={t.id} className="card space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-lg font-semibold">{t.user.name}</h2>
-                <TeacherStatusBadge status={t.status} />
-                <span className="text-sm text-slate-500">{t.user.email}</span>
-                <span className="ml-auto text-xs text-slate-400">
-                  註冊於 {formatDateTime(t.user.createdAt)}
-                </span>
-              </div>
-              {t.headline ? (
-                <dl className="grid gap-2 text-sm sm:grid-cols-[100px_1fr]">
-                  <dt className="text-slate-500">一句話介紹</dt>
-                  <dd>{t.headline}</dd>
-                  <dt className="text-slate-500">科目</dt>
-                  <dd>{t.subjects.join("、")}</dd>
-                  <dt className="text-slate-500">時薪</dt>
-                  <dd>NT$ {t.hourlyRate}</dd>
-                  <dt className="text-slate-500">自我介紹</dt>
-                  <dd className="whitespace-pre-line">{t.bio}</dd>
-                  <dt className="text-slate-500">學經歷</dt>
-                  <dd className="whitespace-pre-line">{t.education || "—"}</dd>
-                </dl>
+    <div className="space-y-8">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {stats.map((s) => {
+          const body = (
+            <>
+              <p className="text-sm text-slate-500">{s.label}</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{s.value}</p>
+            </>
+          );
+          return (
+            <li key={s.label}>
+              {s.href ? (
+                <Link href={s.href} className="card block hover:border-brand-500">
+                  {body}
+                </Link>
               ) : (
-                <p className="text-sm text-slate-500">老師尚未填寫個人檔案。</p>
+                <div className="card">{body}</div>
               )}
-              <ReviewButtons userId={t.user.id} status={t.status} />
             </li>
-          ))}
-        </ul>
-      )}
+          );
+        })}
+      </ul>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">待審核老師</h2>
+        {pending.length === 0 ? (
+          <p className="card text-center text-sm text-slate-500">目前沒有待審核的老師。</p>
+        ) : (
+          <ul className="card divide-y divide-slate-100 p-0">
+            {pending.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/admin/teachers/${t.user.id}`}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3 text-sm hover:bg-slate-50"
+                >
+                  <span className="font-medium text-slate-900">{t.user.name}</span>
+                  <span className="text-slate-500">{t.user.email}</span>
+                  <span className="text-slate-500">
+                    {t.headline ? t.subjects.join("、") : "尚未填寫個人檔案"}
+                  </span>
+                  <span className="ml-auto text-xs text-slate-400">
+                    註冊於 {formatDateTime(t.user.createdAt)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { DashboardTabs } from "./tabs";
+import { Tabs } from "@/components/tabs";
 import { requireUser } from "@/lib/session";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="space-y-6">
-      <DashboardTabs tabs={tabs} />
+      <Tabs tabs={tabs} />
       {children}
     </div>
   );
