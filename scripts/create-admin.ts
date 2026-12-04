@@ -2,6 +2,13 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 
+// tsx 不會自動讀 .env；已設定的環境變數優先
+try {
+  process.loadEnvFile();
+} catch {
+  // 沒有 .env 時改用環境變數
+}
+
 async function main() {
   const [email, password, name = "管理員"] = process.argv.slice(2);
   if (!email || !password || password.length < 8) {
