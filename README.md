@@ -82,16 +82,18 @@ npm run dev
 
 ## 部署到 Vercel
 
-1. **資料庫**：在 [Neon](https://neon.tech) 或 Vercel Marketplace 建一個 Postgres，取得連線字串。
+資料庫和 student-app（Codex Study）、AUTO-STUDY 共用同一個 Supabase 專案，但家教平台只用自己的 `tutor` 區塊和專用帳號，讀不到另外兩邊的資料。詳見 [docs/DATA-SEPARATION.md](docs/DATA-SEPARATION.md)。
+
+1. **資料庫**：照 `docs/DATA-SEPARATION.md` 的「第一次設定」在 Supabase 執行 `supabase/tutor-setup.sql`，組出 `DATABASE_URL`、`DIRECT_URL`。
 2. **LiveKit**：在 [LiveKit Cloud](https://cloud.livekit.io) 建專案，於 Settings → Keys 取得 URL、API Key、API Secret。
 3. **Vercel**：匯入這個 GitHub repo，在 Environment Variables 設定：
-   - `DATABASE_URL`
+   - `DATABASE_URL`、`DIRECT_URL`
    - `AUTH_SECRET`（用上面第 4 步的指令再產生一組新的，不要跟本機共用）
    - `LIVEKIT_URL`（例如 `wss://xxx.livekit.cloud`）
    - `LIVEKIT_API_KEY`
    - `LIVEKIT_API_SECRET`
-4. 部署。`vercel-build` 指令會自動執行 `prisma migrate deploy` 建立資料表。
-5. 建立管理員：在本機把 `.env` 的 `DATABASE_URL` 暫時改成正式資料庫的連線字串，執行 `npm run create-admin -- <email> <密碼>`，再改回來。
+4. 部署。`vercel-build` 會自動執行 `prisma migrate deploy` 在 `tutor` 區塊建立資料表；`vercel.json` 已把主機固定在東京（`hnd1`），跟 Supabase 同區，不要改。
+5. 建立管理員：在本機把 `.env` 的 `DATABASE_URL`、`DIRECT_URL` 暫時改成正式的網址，執行 `npm run create-admin -- <email> <密碼>`，再改回來。
 
 ## 專案結構
 
@@ -105,6 +107,8 @@ app/
   classroom/[bookingId] 視訊教室
 lib/                    db、session、時間工具、LiveKit token
 prisma/schema.prisma    資料模型
+supabase/tutor-setup.sql 共用 Supabase 上的專用帳號與 tutor 區塊
+docs/DATA-SEPARATION.md 和 student-app、AUTO-STUDY 的資料分隔與搬遷
 docker-compose.yml      本機開發用的資料庫與 LiveKit
 scripts/create-admin.ts 建立管理員帳號
 ```
