@@ -18,6 +18,20 @@
 - 不要把 `tutor` 加進 Supabase 的 Exposed schemas。
 - `prisma migrate dev` 只在本機跑；共用專案上只跑 `prisma migrate deploy`（Vercel 部署時自動執行）。
 
+## 已知例外：`net` 區塊（pg_net）
+
+Supabase 預設讓資料庫裡的**所有帳號**（包括 `tutor_app`）讀得到 `net.http_request_queue` 和 `net._http_response`。這不是家教平台的設定造成的：
+
+- 權限由 Supabase 系統帳號 `supabase_admin` 開給所有帳號（`net` 的權限清單裡有 `=U/supabase_admin`），SQL Editor 用的 `postgres` 不是擁有者也不是授權者，收不回來。
+- 這兩張表是資料庫對外發 HTTP 請求（Database Webhook、`net.http_post`）的佇列和回應。佇列送出就刪，回應預設保留 6 小時。
+- 要讀到內容，前提是 `tutor_app` 的密碼外洩；這組密碼只放在 Vercel 伺服器的環境變數。
+
+2026-12-07 查證（唯讀）：`net.http_request_queue` 0 筆、`net._http_response` 1 筆、使用 Database Webhook 的觸發器 0 個。student-app 目前沒有透過 Webhook 送學生或家長資料。
+
+**以下任一情況發生前，把家教平台搬到獨立的 Supabase 專案**（步驟見最下方「整組搬遷」）：
+- student-app 開始用 Database Webhook 或 `net.http_post` 送資料（例如 `docs/parent-app-handoff.md` 規劃的家長通知）
+- 家教平台結束內測、正式對外開放
+
 ## 預留：與 Codex Study 帳號連結（尚未啟用）
 
 `tutor."StudentProfile"` 已預留兩個欄位，目前一律是空值，也沒有任何畫面或程式會寫入：
@@ -36,7 +50,7 @@
 
 1. 產生一組只含英數字的強密碼（例如 `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`）。
 2. Supabase → SQL Editor：把 `supabase/tutor-setup.sql` 的 `<密碼>` 換成剛剛的密碼後執行。
-3. 執行檔案最下面的「檢查」查詢：剛建好時應該沒有任何結果；部署後應該只列出 `tutor` 區塊的表。
+3. 執行檔案最下面的「檢查」查詢：應該只列出 `net` 的兩張表（見下方「已知例外」）；部署後再加上 `tutor` 區塊的表。
 4. 到 Supabase 專案頁上方的 **Connect**，看 Connection pooler 的主機名稱（像 `aws-0-ap-northeast-1.pooler.supabase.com`）和專案代號（project ref），組出兩個網址填到 Vercel：
 
    ```

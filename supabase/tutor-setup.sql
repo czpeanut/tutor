@@ -37,12 +37,16 @@ alter role tutor_app set search_path = tutor;
 
 
 -- ── 檢查（執行完上面再執行這段）─────────────────────────────
--- 列出 tutor_app 讀得到的資料表。應該只有 tutor 區塊的表
--- （剛建好、還沒部署時是空的）；出現其他區塊的表就先不要上線
+-- 列出 tutor_app 真的讀得到的資料表（能進入區塊、又有讀取權限）。正常結果：
+--   - tutor 區塊的表（還沒部署時沒有）
+--   - net._http_response、net.http_request_queue：Supabase 預設開放給所有帳號，
+--     postgres 無法收回，見 docs/DATA-SEPARATION.md「已知例外」
+-- 出現其他區塊（特別是 public、auth、storage）就先不要上線
 select n.nspname as schema, c.relname as table_name
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where c.relkind in ('r', 'v', 'm', 'p')
   and n.nspname not in ('pg_catalog', 'information_schema')
+  and has_schema_privilege('tutor_app', n.oid, 'USAGE')
   and has_table_privilege('tutor_app', c.oid, 'SELECT')
 order by 1, 2;
