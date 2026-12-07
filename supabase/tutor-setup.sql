@@ -10,15 +10,29 @@
 -- 不會修改 student-app、AUTO-STUDY 的任何東西
 -- ────────────────────────────────────────────────────────────
 
--- 1. 專用登入帳號
-create role tutor_app with login password '<密碼>';
+-- 可以重複執行：之前跑到一半出錯也沒關係，直接整份重跑
+
+-- 1. 專用登入帳號（已存在就只更新密碼）
+do $$
+begin
+  if not exists (select from pg_roles where rolname = 'tutor_app') then
+    create role tutor_app with login;
+  end if;
+end
+$$;
+alter role tutor_app with login password '<密碼>';
 comment on role tutor_app is '家教平台（tutor）專用，只能存取 tutor 區塊';
 
--- 2. 家教平台專用資料區塊（資料表由 prisma migrate deploy 建立）
-create schema tutor authorization tutor_app;
-comment on schema tutor is '家教平台（tutor）資料，與 student-app、AUTO-STUDY 無任何關聯';
+-- 2. 讓目前的管理帳號（Supabase 的 postgres）能把區塊交給 tutor_app。
+--    Supabase 的 postgres 不是超級使用者，少了這行會出現
+--    「must be able to SET ROLE "tutor_app"」。這只讓 postgres 多一個能力，
+--    tutor_app 不會因此拿到任何權限
+grant tutor_app to current_user with set true, inherit false;
 
--- 3. 預設只在自己的區塊找資料表
+-- 3. 家教平台專用資料區塊（資料表由 prisma migrate deploy 建立）
+create schema if not exists tutor authorization tutor_app;
+
+-- 4. 預設只在自己的區塊找資料表
 alter role tutor_app set search_path = tutor;
 
 
