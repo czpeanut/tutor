@@ -137,10 +137,12 @@ app/
   dashboard/            我的課程、個人檔案、開課時段（老師）
   admin/                管理後台（總覽、老師列表、老師詳細資料與審核）
   classroom/[bookingId] 視訊教室
+components/hud.tsx      HUD 共用元件（面板、卡片、標籤、提醒）
 lib/                    db、session、時間工具、LiveKit token、寄信與通知內容
 prisma/schema.prisma    資料模型
 supabase/tutor-setup.sql 共用 Supabase 上的專用帳號與 tutor 區塊
 docs/DATA-SEPARATION.md 和 student-app、AUTO-STUDY 的資料分隔與搬遷
+docs/DESIGN.md          介面設計（Light Crysis HUD）與共用元件
 docker-compose.yml      本機開發用的資料庫與 LiveKit
 scripts/create-admin.ts 建立管理員帳號
 ```

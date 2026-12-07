@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/session";
 import { SUBJECTS } from "@/lib/subjects";
 import { formatDateTime } from "@/lib/time";
 import { TeacherStatusBadge } from "@/components/teacher-status-badge";
+import { HudEmpty, HudPanel } from "@/components/hud";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,18 @@ export default async function AdminTeachersPage({
   const openSlotsBy = countMap(openSlots);
 
   return (
-    <div className="space-y-4">
+    <HudPanel
+      index="01"
+      title="TUTOR REGISTRY"
+      sub="老師列表"
+      bodyClassName="space-y-4"
+      footer={
+        <>
+          <span>FILTER // 狀態・科目・關鍵字</span>
+          <span className="font-mono-num">{String(teachers.length).padStart(2, "0")} RESULTS</span>
+        </>
+      }
+    >
       <form className="flex flex-wrap gap-2">
         <select name="status" defaultValue={status ?? ""} className="input w-auto">
           {STATUS_FILTERS.map((f) => (
@@ -94,37 +106,35 @@ export default async function AdminTeachersPage({
           name="q"
           defaultValue={keyword ?? ""}
           placeholder="搜尋姓名或 Email"
-          className="input min-w-0 flex-1"
+          className="input min-w-40 flex-1"
         />
         <button className="btn-primary">搜尋</button>
       </form>
 
-      <p className="text-sm text-slate-500">共 {teachers.length} 位老師</p>
-
       {teachers.length === 0 ? (
-        <p className="card text-center text-sm text-slate-500">沒有符合條件的老師。</p>
+        <HudEmpty>沒有符合條件的老師。</HudEmpty>
       ) : (
-        <div className="card overflow-x-auto p-0">
+        <div className="overflow-x-auto border border-slate-300">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+            <thead className="border-b-2 border-sky-600/30 bg-sky-50 font-hud text-xs tracking-wider text-sky-800">
               <tr>
-                <th className="px-4 py-3 font-medium">老師</th>
-                <th className="px-4 py-3 font-medium">狀態</th>
-                <th className="px-4 py-3 font-medium">科目</th>
-                <th className="px-4 py-3 text-right font-medium">時薪</th>
-                <th className="px-4 py-3 text-right font-medium">已完成</th>
-                <th className="px-4 py-3 text-right font-medium">即將上課</th>
-                <th className="px-4 py-3 text-right font-medium">開放時段</th>
-                <th className="px-4 py-3 font-medium">註冊時間</th>
+                <th className="px-4 py-3 font-bold">老師</th>
+                <th className="px-4 py-3 font-bold">狀態</th>
+                <th className="px-4 py-3 font-bold">科目</th>
+                <th className="px-4 py-3 text-right font-bold">時薪</th>
+                <th className="px-4 py-3 text-right font-bold">已完成</th>
+                <th className="px-4 py-3 text-right font-bold">即將上課</th>
+                <th className="px-4 py-3 text-right font-bold">開放時段</th>
+                <th className="px-4 py-3 font-bold">註冊時間</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {teachers.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50">
+                <tr key={t.id} className="hover:bg-sky-50/50">
                   <td className="px-4 py-3">
                     <Link
                       href={`/admin/teachers/${t.user.id}`}
-                      className="font-medium text-brand-600 hover:underline"
+                      className="font-bold text-sky-700 hover:underline"
                     >
                       {t.user.name}
                     </Link>
@@ -136,19 +146,19 @@ export default async function AdminTeachersPage({
                   <td className="px-4 py-3 text-slate-700">
                     {t.subjects.length > 0 ? t.subjects.join("、") : "—"}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono-num">
                     {t.hourlyRate > 0 ? `NT$ ${t.hourlyRate}` : "—"}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono-num">
                     {completedBy.get(t.userId) ?? 0}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono-num">
                     {upcomingBy.get(t.userId) ?? 0}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right font-mono-num">
                     {openSlotsBy.get(t.userId) ?? 0}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  <td className="px-4 py-3 font-mono-num text-xs text-slate-500">
                     {formatDateTime(t.user.createdAt)}
                   </td>
                 </tr>
@@ -157,6 +167,6 @@ export default async function AdminTeachersPage({
           </table>
         </div>
       )}
-    </div>
+    </HudPanel>
   );
 }

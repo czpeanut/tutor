@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { TeacherStatusBadge } from "@/components/teacher-status-badge";
+import { HudPanel } from "@/components/hud";
 import { StudentProfileForm, TeacherProfileForm } from "./profile-forms";
 
 export default async function ProfilePage() {
@@ -10,14 +11,20 @@ export default async function ProfilePage() {
   if (user.role === "TEACHER") {
     const profile = await db.teacherProfile.findUniqueOrThrow({ where: { userId: user.id } });
     return (
-      <div className="card space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-bold">老師個人檔案</h1>
-          <TeacherStatusBadge status={profile.status} />
-          <Link href={`/teachers/${user.id}`} className="ml-auto text-sm text-brand-600 hover:underline">
-            預覽公開頁面
-          </Link>
-        </div>
+      <HudPanel
+        index="01"
+        title="TUTOR PROFILE"
+        sub="老師個人檔案"
+        action={
+          <div className="flex items-center gap-3">
+            <TeacherStatusBadge status={profile.status} />
+            <Link href={`/teachers/${user.id}`} className="btn-secondary px-3 py-1 text-xs">
+              預覽公開頁面
+            </Link>
+          </div>
+        }
+        footer={<span>PROFILE // 修改後若未通過審核會自動重新送審</span>}
+      >
         <TeacherProfileForm
           defaults={{
             name: user.name,
@@ -28,14 +35,13 @@ export default async function ProfilePage() {
             subjects: profile.subjects,
           }}
         />
-      </div>
+      </HudPanel>
     );
   }
 
   const profile = await db.studentProfile.findUnique({ where: { userId: user.id } });
   return (
-    <div className="card space-y-4">
-      <h1 className="text-xl font-bold">學生個人檔案</h1>
+    <HudPanel index="01" title="STUDENT PROFILE" sub="學生個人檔案" footer={<span>PROFILE // 只有你預約的老師看得到</span>}>
       <StudentProfileForm
         defaults={{
           name: user.name,
@@ -44,6 +50,6 @@ export default async function ProfilePage() {
           parentContact: profile?.parentContact ?? "",
         }}
       />
-    </div>
+    </HudPanel>
   );
 }

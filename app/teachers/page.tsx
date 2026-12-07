@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { HudCard, HudEmpty, HudPanel, HudTag } from "@/components/hud";
 import { db } from "@/lib/db";
 import { SUBJECTS } from "@/lib/subjects";
 
@@ -34,10 +35,18 @@ export default async function TeachersPage({
   });
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">找老師</h1>
-
-      <form className="flex flex-wrap gap-2">
+    <HudPanel
+      index="01"
+      title="TUTOR INDEX"
+      sub="找老師"
+      footer={
+        <>
+          <span>MATCH ENGINE // 僅列出已審核老師</span>
+          <span className="font-mono-num">{String(teachers.length).padStart(2, "0")} RESULTS</span>
+        </>
+      }
+    >
+      <form className="mb-5 flex flex-wrap gap-2">
         <select name="subject" defaultValue={subject ?? ""} className="input w-auto">
           <option value="">全部科目</option>
           {SUBJECTS.map((s) => (
@@ -50,35 +59,38 @@ export default async function TeachersPage({
           name="q"
           defaultValue={keyword ?? ""}
           placeholder="搜尋老師姓名或介紹"
-          className="input min-w-0 flex-1"
+          className="input min-w-40 flex-1"
         />
         <button className="btn-primary">搜尋</button>
       </form>
 
       {teachers.length === 0 ? (
-        <p className="card text-center text-slate-500">目前沒有符合條件的老師。</p>
+        <HudEmpty>目前沒有符合條件的老師。</HudEmpty>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {teachers.map((t) => (
             <li key={t.id}>
-              <Link href={`/teachers/${t.user.id}`} className="card block h-full hover:border-brand-500">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-slate-900">{t.user.name}</h2>
-                  <span className="shrink-0 font-semibold text-brand-600">NT$ {t.hourlyRate} / 小時</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">{t.headline}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {t.subjects.map((s) => (
-                    <span key={s} className="badge bg-brand-50 text-brand-700">
-                      {s}
+              <Link href={`/teachers/${t.user.id}`} className="group block h-full">
+                <HudCard className="h-full transition-colors group-hover:bg-sky-50/60">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-sky-700">{t.user.name}</h3>
+                    <span className="shrink-0 text-right">
+                      <span className="font-mono-num text-lg font-bold text-sky-700">NT${t.hourlyRate}</span>
+                      <span className="text-xs text-slate-500"> / 小時</span>
                     </span>
-                  ))}
-                </div>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">{t.headline}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {t.subjects.map((s) => (
+                      <HudTag key={s}>{s}</HudTag>
+                    ))}
+                  </div>
+                </HudCard>
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </HudPanel>
   );
 }

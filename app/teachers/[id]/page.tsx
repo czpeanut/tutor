@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HudDivider, HudEmpty, HudLabel, HudPanel, HudTag } from "@/components/hud";
+import { TeacherStatusBadge } from "@/components/teacher-status-badge";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { formatRange } from "@/lib/time";
@@ -32,58 +34,76 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   const slots = teacher.slots.map((s) => ({ id: s.id, label: formatRange(s.startAt, s.endAt) }));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="card space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">{teacher.name}</h1>
-          <p className="mt-1 text-slate-600">{profile.headline}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {profile.subjects.map((s) => (
-              <span key={s} className="badge bg-brand-50 text-brand-700">
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h2 className="mb-2 font-semibold">自我介紹</h2>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{profile.bio}</p>
-        </div>
-        {profile.education && (
+    <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
+      <HudPanel
+        index="01"
+        title="TUTOR PROFILE"
+        sub="老師介紹"
+        action={profile.status !== "APPROVED" && <TeacherStatusBadge status={profile.status} />}
+      >
+        <div className="space-y-5">
           <div>
-            <h2 className="mb-2 font-semibold">學經歷</h2>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
-              {profile.education}
-            </p>
-          </div>
-        )}
-      </div>
-
-      <aside className="card h-fit space-y-4">
-        <p className="text-2xl font-bold text-brand-600">
-          NT$ {profile.hourlyRate}
-          <span className="text-sm font-normal text-slate-500"> / 小時</span>
-        </p>
-        <h2 className="font-semibold">可預約時段</h2>
-        {slots.length === 0 ? (
-          <p className="text-sm text-slate-500">老師目前沒有開放時段。</p>
-        ) : viewer?.role === "STUDENT" ? (
-          <BookingForm slots={slots} />
-        ) : (
-          <>
-            <ul className="space-y-1 text-sm text-slate-700">
-              {slots.map((s) => (
-                <li key={s.id}>{s.label}</li>
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{teacher.name}</h1>
+            <p className="mt-1 text-slate-600">{profile.headline}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {profile.subjects.map((s) => (
+                <HudTag key={s}>{s}</HudTag>
               ))}
-            </ul>
-            {!viewer && (
-              <Link href="/login" className="btn-primary w-full">
-                登入學生帳號後預約
-              </Link>
-            )}
+            </div>
+          </div>
+          <HudDivider />
+          <div className="space-y-2">
+            <HudLabel code="ABOUT">自我介紹</HudLabel>
+            <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{profile.bio}</p>
+          </div>
+          {profile.education && (
+            <div className="space-y-2">
+              <HudLabel code="BACKGROUND">學經歷</HudLabel>
+              <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{profile.education}</p>
+            </div>
+          )}
+        </div>
+      </HudPanel>
+
+      <HudPanel
+        index="02"
+        title="BOOKING"
+        sub="預約"
+        footer={
+          <>
+            <span>OPEN SLOTS</span>
+            <span className="font-mono-num">{String(slots.length).padStart(2, "0")}</span>
           </>
-        )}
-      </aside>
+        }
+      >
+        <div className="space-y-4">
+          <p>
+            <span className="font-mono-num text-3xl font-bold text-sky-700">NT${profile.hourlyRate}</span>
+            <span className="text-sm text-slate-500"> / 小時</span>
+          </p>
+          <HudLabel code="SLOTS">可預約時段（台灣時間）</HudLabel>
+          {slots.length === 0 ? (
+            <HudEmpty>老師目前沒有開放時段。</HudEmpty>
+          ) : viewer?.role === "STUDENT" ? (
+            <BookingForm slots={slots} />
+          ) : (
+            <>
+              <ul className="space-y-1 font-mono-num text-sm text-slate-700">
+                {slots.map((s) => (
+                  <li key={s.id} className="border-l-2 border-slate-300 pl-2">
+                    {s.label}
+                  </li>
+                ))}
+              </ul>
+              {!viewer && (
+                <Link href="/login" className="btn-primary w-full">
+                  登入學生帳號後預約
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </HudPanel>
     </div>
   );
 }

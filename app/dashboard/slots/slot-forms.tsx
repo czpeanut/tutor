@@ -47,7 +47,7 @@ export function NewSlotForm() {
           ))}
         </select>
       </div>
-      <p className="text-xs text-slate-500">時間以台灣時間（UTC+8）為準。</p>
+      <p className="font-hud text-xs font-bold tracking-wider text-slate-500">TZ // 台灣時間 UTC+8</p>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full">新增時段</SubmitButton>
     </form>
@@ -58,7 +58,7 @@ export function DeleteSlotButton({ slotId }: { slotId: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <button
-      className="text-red-600 hover:underline disabled:opacity-50"
+      className="btn-danger px-3 py-1 text-xs"
       disabled={pending}
       onClick={() => startTransition(() => deleteSlot(slotId))}
     >

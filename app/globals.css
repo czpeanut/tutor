@@ -1,38 +1,156 @@
 @import "tailwindcss";
 
+/* ── Light Crysis HUD（與 AUTO-STUDY 同一套外觀，說明見 docs/DESIGN.md） ── */
+
 @theme {
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-500: #2f7cf6;
-  --color-brand-600: #1f63d8;
-  --color-brand-700: #1a4fae;
+  /* brand 對應 sky，舊頁面的 brand-* 類別也會變成 HUD 主色 */
+  --color-brand-50: #f0f9ff;
+  --color-brand-100: #e0f2fe;
+  --color-brand-500: #0ea5e9;
+  --color-brand-600: #0284c7;
+  --color-brand-700: #0369a1;
+
+  --font-sans: "Noto Sans TC", -apple-system, ui-sans-serif, system-ui, sans-serif;
+
+  /* HUD 不用圓角（rounded-full 保留給小圓點） */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+}
+
+:root {
+  --hud-bg: #eef3f8;
+  --hud-ink: #0f172a;
 }
 
 body {
-  @apply bg-white text-slate-800 antialiased;
+  background-color: var(--hud-bg);
+  color: var(--hud-ink);
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* 英文代號標題（Rajdhani，大寫＋字距）、數字（JetBrains Mono） */
+@utility font-hud {
+  font-family: var(--font-rajdhani), var(--font-sans);
+  letter-spacing: 0.05em;
+}
+@utility font-mono-num {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 斜切幾何：卡片右上＋左下切角、按鈕右上切角、標籤右下切角 */
+@utility chamfer-card {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+@utility chamfer-btn {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.15s ease,
+    background-color 0.15s ease;
+  &:hover:not(:disabled) {
+    transform: translateX(3px);
+    filter: brightness(1.07);
+  }
+  &:active:not(:disabled) {
+    transform: translateX(1px) scale(0.985);
+  }
+}
+@utility select-badge {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+/* 斜紋飾條、發光導線、細格底 */
+@utility hud-hatch-bar {
+  background: repeating-linear-gradient(
+    -55deg,
+    rgba(2, 132, 199, 0.18),
+    rgba(2, 132, 199, 0.18) 5px,
+    rgba(255, 255, 255, 0.85) 5px,
+    rgba(255, 255, 255, 0.85) 10px
+  );
+  border-top: 1px solid rgba(2, 132, 199, 0.35);
+}
+@utility hud-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.85), rgba(124, 58, 237, 0.45), transparent);
+}
+@utility hud-grid-20 {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@utility radar-spin {
+  animation: hud-spin 14s linear infinite;
+}
+@utility animate-hud {
+  animation: hud-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── 共用元素：舊頁面用的類別直接套 HUD 外觀 ── */
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white p-6 shadow-sm;
+  @apply border-2 border-sky-600/35 bg-white/95 p-5 shadow-lg shadow-sky-900/5;
 }
 @utility label {
-  @apply mb-1 block text-sm font-medium text-slate-700;
+  @apply mb-1.5 block text-xs font-bold text-slate-700;
 }
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply w-full border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none transition-colors focus:border-sky-600 focus:bg-white;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply chamfer-btn inline-flex items-center justify-center px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-sky-600 text-white;
 }
 @utility btn-secondary {
-  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+  @apply btn border border-slate-300 bg-white text-slate-700 hover:border-sky-600 hover:text-sky-700;
 }
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  @apply btn border border-rose-300 bg-white text-rose-600 hover:bg-rose-50;
+}
+@utility btn-dark {
+  @apply btn bg-slate-900 text-white;
 }
 @utility badge {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  @apply inline-flex items-center px-2 py-0.5 text-[11px] font-bold whitespace-nowrap;
+}
+
+@keyframes hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hud-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-spin,
+  .animate-hud,
+  .animate-pulse {
+    animation: none;
+  }
+  .chamfer-btn:hover,
+  .btn:hover {
+    transform: none;
+  }
 }

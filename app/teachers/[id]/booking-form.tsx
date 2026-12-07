@@ -13,9 +13,16 @@ export function BookingForm({ slots }: { slots: { id: string; label: string }[] 
         {slots.map((s, i) => (
           <label
             key={s.id}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50"
+            className="flex cursor-pointer items-center gap-2 border border-l-4 border-slate-300 border-l-slate-300 bg-white px-3 py-2 font-mono-num text-sm has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50 has-[:checked]:font-bold has-[:checked]:text-sky-800"
           >
-            <input type="radio" name="slotId" value={s.id} defaultChecked={i === 0} required />
+            <input
+              type="radio"
+              name="slotId"
+              value={s.id}
+              defaultChecked={i === 0}
+              required
+              className="accent-sky-600"
+            />
             {s.label}
           </label>
         ))}

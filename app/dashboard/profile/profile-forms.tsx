@@ -65,7 +65,7 @@ export function TeacherProfileForm({
           {SUBJECTS.map((s) => (
             <label
               key={s}
-              className="cursor-pointer rounded-full border border-slate-300 px-3 py-1 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700"
+              className="chamfer-btn cursor-pointer border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-600 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-600 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-600"
             >
               <input
                 type="checkbox"
@@ -108,7 +108,7 @@ export function TeacherProfileForm({
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton>儲存</SubmitButton>
+      <SubmitButton className="btn-primary px-8">儲存</SubmitButton>
     </form>
   );
 }
@@ -167,7 +167,7 @@ export function StudentProfileForm({
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton>儲存</SubmitButton>
+      <SubmitButton className="btn-primary px-8">儲存</SubmitButton>
     </form>
   );
 }

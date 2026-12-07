@@ -20,11 +20,17 @@ export function SubmitButton({
 
 export function FormMessage({ state }: { state: FormState }) {
   if (state?.error) {
-    return <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>;
+    return (
+      <p className="border border-l-4 border-rose-200 border-l-rose-600 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700">
+        {state.error}
+      </p>
+    );
   }
   if (state?.success) {
     return (
-      <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{state.success}</p>
+      <p className="border border-l-4 border-emerald-200 border-l-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-700">
+        {state.success}
+      </p>
     );
   }
   return null;

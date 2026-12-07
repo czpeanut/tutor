@@ -5,11 +5,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireUser("ADMIN");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Tabs
         tabs={[
-          { href: "/admin", label: "總覽" },
-          { href: "/admin/teachers", label: "老師" },
+          { href: "/admin", code: "OVERVIEW", label: "總覽" },
+          { href: "/admin/teachers", code: "TUTORS", label: "老師" },
         ]}
       />
       {children}
