@@ -1,0 +1,25 @@
+# 本機開發用：資料庫 + LiveKit 視訊伺服器（正式環境請用 Vercel + Neon + LiveKit Cloud）
+# 啟動：docker compose up -d     停止：docker compose down
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tutor
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  livekit:
+    image: livekit/livekit-server:v1.9
+    # --dev 使用固定的開發金鑰 devkey / secret
+    command: --dev --bind 0.0.0.0 --node-ip 127.0.0.1
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+volumes:
+  db-data:
