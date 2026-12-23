@@ -1,11 +1,12 @@
 import "server-only";
+import { BRAND } from "./brand";
 import { siteUrl, type Mail } from "./mail";
 import { CLASSROOM_OPEN_BEFORE_MS, formatRange } from "./time";
 
 type Person = { name: string; email: string };
 type Lesson = { startAt: Date; endAt: Date; note?: string };
 
-const SIGNATURE = "\n\n— 好學家教";
+const SIGNATURE = `\n\n— ${BRAND.full}`;
 const OPEN_MINUTES = CLASSROOM_OPEN_BEFORE_MS / 60000;
 
 export function bookingCreatedMails(teacher: Person, student: Person, lesson: Lesson): Mail[] {

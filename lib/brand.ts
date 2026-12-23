@@ -1,9 +1,8 @@
-// 品牌字樣集中在這裡
+// 品牌字樣集中在這裡（標誌圖檔：public/logo.png，網站圖示：app/icon.png）
 export const BRAND = {
-  name: "好學",
-  accent: "家教",
-  full: "好學家教",
-  mark: "學",
+  name: "學時光",
+  full: "學時光",
+  sub: "[AI]線上個指中心",
   system: "TUTORnetSYSTEMS",
-  tagline: "ONE-ON-ONE LIVE TUTORING SYSTEM",
+  tagline: "AI-POWERED ONLINE TUTORING",
 };

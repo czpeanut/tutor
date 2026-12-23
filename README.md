@@ -1,4 +1,4 @@
-# 好學家教 — 線上一對一家教平台
+# 學時光 — [AI]線上個指中心
 
 學生找老師、預約時段，時間到了直接在網頁上視訊上課。
 
@@ -101,7 +101,7 @@ npm run dev
 
 1. Google 帳戶 → **安全性** → 開啟**兩步驟驗證**。
 2. 同一頁搜尋「**應用程式密碼**」，建立一組，會得到 16 個字母的密碼。
-3. 設定：`SMTP_HOST=smtp.gmail.com`、`SMTP_PORT=465`、`SMTP_USER=你的 Gmail`、`SMTP_PASS=那 16 個字母（不含空格）`、`MAIL_FROM=好學家教 <你的 Gmail>`。
+3. 設定：`SMTP_HOST=smtp.gmail.com`、`SMTP_PORT=465`、`SMTP_USER=你的 Gmail`、`SMTP_PASS=那 16 個字母（不含空格）`、`MAIL_FROM=學時光 <你的 Gmail>`。
 
 Gmail 一天大約只能寄 500 封，正式上線前改用 [Resend](https://resend.com) 之類的寄信服務並驗證自己的網域：`SMTP_HOST=smtp.resend.com`、`SMTP_USER=resend`、`SMTP_PASS=Resend 的 API Key`，程式不用改。
 

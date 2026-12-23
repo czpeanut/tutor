@@ -26,7 +26,7 @@
   | rose | 錯誤、取消、停權 |
   | slate | 停用、已結束 |
 
-- **動畫**：面板進場淡入（`animate-hud`），品牌標誌雷達旋轉（`radar-spin`）。使用者開啟「減少動態效果」時全部關閉。
+- **動畫**：面板進場淡入（`animate-hud`），`radar-spin` 可用於載入中的雷達圖示。使用者開啟「減少動態效果」時全部關閉。
 
 ## 元件（`components/hud.tsx`）
 
@@ -40,7 +40,7 @@
 | `Directive` | 橘色提醒橫幅（審核中、教室已開放、待審核）。 |
 | `HudEmpty` | 空狀態：細格底加虛線框。 |
 | `HudDivider` | 藍到紫的漸層分隔線。 |
-| `BrandMark` | 品牌標誌，文字設定在 `lib/brand.ts`。 |
+| `BrandMark` | 學時光標誌（`public/logo.png`），品牌文字在 `lib/brand.ts`，網站圖示在 `app/icon.png`。 |
 
 `card`、`btn-primary`、`btn-secondary`、`btn-danger`、`btn-dark`、`input`、`label`、`badge` 這些類別也已經套用 HUD 外觀，表單可以直接用。
 

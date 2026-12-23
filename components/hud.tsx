@@ -1,5 +1,7 @@
 // Light Crysis HUD 共用元件（樣式在 app/globals.css，規則見 docs/DESIGN.md）
+import Image from "next/image";
 import type { ReactNode } from "react";
+import logo from "@/public/logo.png";
 import { BRAND } from "@/lib/brand";
 
 export type Tone = "sky" | "emerald" | "orange" | "violet" | "rose" | "slate";
@@ -32,24 +34,15 @@ const TEXT: Record<Tone, string> = {
   slate: "text-slate-600",
 };
 
-/** 雷達旋轉品牌標誌 */
-export function BrandMark({ sub }: { sub?: string }) {
+/** 品牌標誌（學時光 logo 圖檔） */
+export function BrandMark() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center">
-        <svg className="radar-spin h-9 w-9" viewBox="0 0 36 36" aria-hidden>
-          <circle cx="18" cy="18" r="15" fill="none" stroke="#0284C7" strokeWidth="2" strokeDasharray="16 6 5 6" />
-        </svg>
-        <span className="absolute text-xs font-bold text-slate-900">{BRAND.mark}</span>
-      </div>
-      <div>
-        <div className="text-lg leading-none font-bold tracking-wider text-slate-900">
-          {BRAND.name}
-          <span className="text-sky-600">{BRAND.accent}</span>
-        </div>
-        {sub && <div className="text-[10px] font-medium text-slate-500">{sub}</div>}
-      </div>
-    </div>
+    <Image
+      src={logo}
+      alt={`${BRAND.full} ${BRAND.sub}`}
+      loading="eager"
+      className="h-10 w-auto sm:h-11"
+    />
   );
 }
 
