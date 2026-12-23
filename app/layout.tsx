@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Rajdhani } from "next/font/google";
 import { Nav } from "@/components/nav";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const hud = Rajdhani({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-rajdhani", display: "swap" });
@@ -12,8 +13,8 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "好學家教",
-  description: "線上一對一家教平台",
+  title: { default: BRAND.full, template: `%s｜${BRAND.full}` },
+  description: `${BRAND.full} ${BRAND.sub}：一對一線上家教，老師經過審核，打開瀏覽器就能上課。`,
 };
 export const viewport: Viewport = { themeColor: "#eef3f8" };
 
