@@ -74,9 +74,9 @@ export function HudPanel({
       )}
     >
       <div className="flex items-stretch border-b-2 border-sky-600/30">
-        <div className="select-badge flex w-16 shrink-0 flex-col justify-center bg-sky-600 px-3 py-2 text-white">
+        <div className="select-badge flex w-16 shrink-0 flex-col justify-center bg-sky-800 px-3 py-2 text-white">
           <span className="font-hud text-[9px] font-bold tracking-widest opacity-80">SELECT</span>
-          <span className="font-hud text-xl leading-none font-bold">{index}</span>
+          <span className="font-hud text-xl leading-none font-bold text-orange-300">{index}</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 px-4 py-2">
           <h2 className="font-hud text-sm font-bold tracking-wider text-slate-900 sm:text-base">

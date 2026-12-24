@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: BRAND.full, template: `%s｜${BRAND.full}` },
   description: `${BRAND.full} ${BRAND.sub}：一對一線上家教，老師經過審核，打開瀏覽器就能上課。`,
 };
-export const viewport: Viewport = { themeColor: "#eef3f8" };
+export const viewport: Viewport = { themeColor: "#f4f2ec" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
