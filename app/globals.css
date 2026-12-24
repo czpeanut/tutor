@@ -1,14 +1,43 @@
 @import "tailwindcss";
 
-/* ── Light Crysis HUD（與 AUTO-STUDY 同一套外觀，說明見 docs/DESIGN.md） ── */
+/* ── Light Crysis HUD，色調配合學時光標誌（說明見 docs/DESIGN.md） ── */
 
 @theme {
-  /* brand 對應 sky，舊頁面的 brand-* 類別也會變成 HUD 主色 */
-  --color-brand-50: #f0f9ff;
-  --color-brand-100: #e0f2fe;
-  --color-brand-500: #0ea5e9;
-  --color-brand-600: #0284c7;
-  --color-brand-700: #0369a1;
+  /*
+   * 色調取自學時光標誌：深藍 #151F38、金 #EBC77B、古銅 #97651E。
+   * 為了不改動所有頁面的類別名稱，直接覆寫 Tailwind 的色階：
+   *   sky-*    → 深藍（主色：按鈕、選中、框線、連結）
+   *   orange-* → 金／古銅（強調：提醒、待處理、重點字）
+   *   brand-*  → 深藍（舊類別相容）
+   */
+  --color-sky-50: #f3f5f9;
+  --color-sky-100: #e3e7f0;
+  --color-sky-200: #c6cee0;
+  --color-sky-300: #9ba8c5;
+  --color-sky-400: #6b7ba2;
+  --color-sky-500: #43547f;
+  --color-sky-600: #22305a;
+  --color-sky-700: #1a2648;
+  --color-sky-800: #151f38;
+  --color-sky-900: #10182c;
+  --color-sky-950: #0a0f1d;
+
+  --color-orange-50: #fdf9f0;
+  --color-orange-100: #f9efd8;
+  --color-orange-200: #f3e0b3;
+  --color-orange-300: #ebc77b;
+  --color-orange-400: #ddae5a;
+  --color-orange-500: #c08b35;
+  --color-orange-600: #97651e;
+  --color-orange-700: #7b5119;
+  --color-orange-800: #5f3f15;
+  --color-orange-900: #4b3212;
+
+  --color-brand-50: #f3f5f9;
+  --color-brand-100: #e3e7f0;
+  --color-brand-500: #43547f;
+  --color-brand-600: #22305a;
+  --color-brand-700: #1a2648;
 
   --font-sans: "Noto Sans TC", -apple-system, ui-sans-serif, system-ui, sans-serif;
 
@@ -23,16 +52,16 @@
 }
 
 :root {
-  --hud-bg: #eef3f8;
-  --hud-ink: #0f172a;
+  --hud-bg: #f4f2ec;
+  --hud-ink: #151f38;
 }
 
 body {
   background-color: var(--hud-bg);
   color: var(--hud-ink);
   background-image:
-    linear-gradient(to right, rgba(2, 132, 199, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(21, 31, 56, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 31, 56, 0.06) 1px, transparent 1px);
   background-size: 40px 40px;
   -webkit-font-smoothing: antialiased;
 }
@@ -73,21 +102,21 @@ body {
 @utility hud-hatch-bar {
   background: repeating-linear-gradient(
     -55deg,
-    rgba(2, 132, 199, 0.18),
-    rgba(2, 132, 199, 0.18) 5px,
+    rgba(235, 199, 123, 0.55),
+    rgba(235, 199, 123, 0.55) 5px,
     rgba(255, 255, 255, 0.85) 5px,
     rgba(255, 255, 255, 0.85) 10px
   );
-  border-top: 1px solid rgba(2, 132, 199, 0.35);
+  border-top: 1px solid rgba(151, 101, 30, 0.35);
 }
 @utility hud-divider {
   height: 1px;
-  background: linear-gradient(90deg, rgba(2, 132, 199, 0.85), rgba(124, 58, 237, 0.45), transparent);
+  background: linear-gradient(90deg, rgba(21, 31, 56, 0.85), rgba(235, 199, 123, 0.8), transparent);
 }
 @utility hud-grid-20 {
   background-image:
-    linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(21, 31, 56, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 31, 56, 0.07) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -120,8 +149,11 @@ body {
 @utility btn-danger {
   @apply btn border border-rose-300 bg-white text-rose-600 hover:bg-rose-50;
 }
+@utility btn-gold {
+  @apply btn bg-orange-300 text-sky-800;
+}
 @utility btn-dark {
-  @apply btn bg-slate-900 text-white;
+  @apply btn bg-sky-800 text-white;
 }
 @utility badge {
   @apply inline-flex items-center px-2 py-0.5 text-[11px] font-bold whitespace-nowrap;

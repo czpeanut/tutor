@@ -97,16 +97,16 @@ export default async function HomePage() {
             <h1 className="mt-3 text-4xl leading-tight font-bold tracking-tight text-slate-900 sm:text-5xl">
               找到對的老師
               <br />
-              在家就能<span className="text-sky-600">上好課</span>
+              在家就能<span className="text-orange-600">上好課</span>
             </h1>
             <p className="mt-5 max-w-xl leading-relaxed text-slate-600">
               學生依科目挑選經過審核的老師、預約時段，時間到了直接在網頁上視訊上課，不用安裝任何軟體。
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/teachers" className="btn-primary px-6 py-2.5">
+              <Link href="/teachers" className="btn-gold px-6 py-2.5">
                 開始找老師
               </Link>
-              <Link href="/register?role=teacher" className="btn-dark px-6 py-2.5">
+              <Link href="/register?role=teacher" className="btn-primary px-6 py-2.5">
                 我想當老師
               </Link>
             </div>

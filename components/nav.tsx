@@ -18,7 +18,7 @@ export async function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-sky-600/40 bg-white/95 shadow-sm backdrop-blur-md">
       {/* 遙測條 */}
-      <div className="border-b border-slate-300 bg-slate-100">
+      <div className="border-b border-stone-300 bg-stone-100">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1 font-hud text-[11px] sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <span className="chamfer-btn shrink-0 bg-sky-600 px-3 py-0.5 font-bold text-white">{BRAND.system}</span>
@@ -74,7 +74,7 @@ export async function Nav() {
               <Link href="/login" className="text-xs font-bold text-slate-600 hover:text-sky-700">
                 登入
               </Link>
-              <Link href="/register" className="btn-primary px-3 py-1.5 text-xs">
+              <Link href="/register" className="btn-gold px-3 py-1.5 text-xs">
                 免費註冊
               </Link>
             </>
