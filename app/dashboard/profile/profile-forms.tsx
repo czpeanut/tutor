@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { updateStudentProfile, updateTeacherProfile } from "@/app/actions/profile";
 import { FormMessage, SubmitButton } from "@/components/form";
+import { SUGGESTED_RATES } from "@/lib/pricing";
 import { SUBJECTS } from "@/lib/subjects";
 
 const PHOTO_SIZE = 600;
@@ -83,6 +84,46 @@ function PhotoField({ currentUrl }: { currentUrl: string | null }) {
   );
 }
 
+/** 時薪欄：附建議值，點一下就填入 */
+function HourlyRateField({ defaultValue }: { defaultValue: number | "" }) {
+  const [value, setValue] = useState<string>(String(defaultValue));
+  return (
+    <>
+      <input
+        id="hourlyRate"
+        name="hourlyRate"
+        type="number"
+        min={100}
+        max={10000}
+        step={50}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        required
+        aria-describedby="hourlyRate-hint"
+        className="input"
+      />
+      <div id="hourlyRate-hint" className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <span>建議：</span>
+        {SUGGESTED_RATES.map((s) => (
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => setValue(String(s.rate))}
+            className={`border px-2 py-0.5 font-bold transition-colors ${
+              value === String(s.rate)
+                ? "border-sky-600 bg-sky-600 text-white"
+                : "border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100"
+            }`}
+          >
+            {s.label} <span className="font-mono-num">NT${s.rate}</span>
+          </button>
+        ))}
+        <span>／小時</span>
+      </div>
+    </>
+  );
+}
+
 export function TeacherProfileForm({
   defaults,
   photoUrl,
@@ -123,17 +164,7 @@ export function TeacherProfileForm({
             <label className="label" htmlFor="hourlyRate">
               時薪（新台幣）
             </label>
-            <input
-              id="hourlyRate"
-              name="hourlyRate"
-              type="number"
-              min={100}
-              max={10000}
-              step={50}
-              defaultValue={defaults.hourlyRate}
-              required
-              className="input"
-            />
+            <HourlyRateField defaultValue={defaults.hourlyRate} />
           </div>
           <div>
             <label className="label" htmlFor="highSchool">
