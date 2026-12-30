@@ -37,12 +37,11 @@ export default async function AdminTeachersPage({
     ...(subject ? { subjects: { has: subject } } : {}),
     ...(keyword
       ? {
-          user: {
-            OR: [
-              { name: { contains: keyword, mode: "insensitive" } },
-              { email: { contains: keyword, mode: "insensitive" } },
-            ],
-          },
+          OR: [
+            { user: { name: { contains: keyword, mode: "insensitive" } } },
+            { user: { email: { contains: keyword, mode: "insensitive" } } },
+            { phone: { contains: keyword } },
+          ],
         }
       : {}),
   };
@@ -105,7 +104,7 @@ export default async function AdminTeachersPage({
         <input
           name="q"
           defaultValue={keyword ?? ""}
-          placeholder="搜尋姓名或 Email"
+          placeholder="搜尋姓名、Email 或電話"
           className="input min-w-40 flex-1"
         />
         <button className="btn-primary">搜尋</button>
@@ -139,6 +138,7 @@ export default async function AdminTeachersPage({
                       {t.user.name}
                     </Link>
                     <div className="text-xs text-slate-500">{t.user.email}</div>
+                    {t.phone && <div className="font-mono-num text-xs text-slate-500">{t.phone}</div>}
                   </td>
                   <td className="px-4 py-3">
                     <TeacherStatusBadge status={t.status} />

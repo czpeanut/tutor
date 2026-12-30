@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HudDivider, HudEmpty, HudLabel, HudPanel, HudTag } from "@/components/hud";
+import { TeacherPhoto } from "@/components/teacher-photo";
 import { TeacherStatusBadge } from "@/components/teacher-status-badge";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
@@ -42,23 +43,49 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
         action={profile.status !== "APPROVED" && <TeacherStatusBadge status={profile.status} />}
       >
         <div className="space-y-5">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{teacher.name}</h1>
-            <p className="mt-1 text-slate-600">{profile.headline}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {profile.subjects.map((s) => (
-                <HudTag key={s}>{s}</HudTag>
-              ))}
+          <div className="flex items-start gap-4">
+            <TeacherPhoto
+              userId={teacher.id}
+              name={teacher.name}
+              photoUpdatedAt={profile.photoUpdatedAt}
+              className="h-24 w-24 sm:h-28 sm:w-28"
+            />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{teacher.name}</h1>
+              <p className="mt-1 text-slate-600">{profile.headline}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {profile.subjects.map((s) => (
+                  <HudTag key={s}>{s}</HudTag>
+                ))}
+              </div>
             </div>
           </div>
           <HudDivider />
+          {(profile.highSchool || profile.university || profile.gsatScore) && (
+            <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[96px_1fr]">
+              {(
+                [
+                  ["大學", profile.university],
+                  ["高中", profile.highSchool],
+                  ["學測", profile.gsatScore],
+                ] as const
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="font-hud text-xs font-bold tracking-wider text-sky-700 sm:pt-0.5">{k}</dt>
+                    <dd className="text-slate-800">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+          )}
           <div className="space-y-2">
-            <HudLabel code="ABOUT">自我介紹</HudLabel>
+            <HudLabel code="FEATURE">教學特色</HudLabel>
             <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{profile.bio}</p>
           </div>
           {profile.education && (
             <div className="space-y-2">
-              <HudLabel code="BACKGROUND">學經歷</HudLabel>
+              <HudLabel code="BACKGROUND">其他經歷</HudLabel>
               <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{profile.education}</p>
             </div>
           )}

@@ -28,12 +28,20 @@ export default async function ProfilePage() {
         <TeacherProfileForm
           defaults={{
             name: user.name,
+            phone: profile.phone,
+            highSchool: profile.highSchool,
+            university: profile.university,
+            gsatScore: profile.gsatScore,
             headline: profile.headline,
             bio: profile.bio,
             education: profile.education,
+            address: profile.address,
             hourlyRate: profile.hourlyRate || "",
             subjects: profile.subjects,
           }}
+          photoUrl={
+            profile.photoUpdatedAt ? `/teachers/${user.id}/photo?v=${profile.photoUpdatedAt.getTime()}` : null
+          }
         />
       </HudPanel>
     );

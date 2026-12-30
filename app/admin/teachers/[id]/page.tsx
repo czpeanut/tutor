@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { formatDateTime, formatRange } from "@/lib/time";
 import { ReviewButtons } from "@/components/review-buttons";
+import { TeacherPhoto } from "@/components/teacher-photo";
 import { TeacherStatusBadge } from "@/components/teacher-status-badge";
 import { HudDivider, HudEmpty, HudPanel, HudStat, HudTag, type Tone } from "@/components/hud";
 
@@ -53,6 +54,11 @@ export default async function AdminTeacherDetailPage({
 
   const fields: [string, React.ReactNode][] = [
     ["EMAIL", teacher.email],
+    ["電話", profile.phone ? <span key="p" className="font-mono-num">{profile.phone}</span> : "—"],
+    ["通訊地址", profile.address || "—"],
+    ["就讀高中", profile.highSchool || "—"],
+    ["就讀大學", profile.university || "—"],
+    ["學測成績", profile.gsatScore || "—"],
     ["註冊時間", <span key="c" className="font-mono-num">{formatDateTime(teacher.createdAt)}</span>],
     ["檔案更新", <span key="u" className="font-mono-num">{formatDateTime(profile.updatedAt)}</span>],
     ["時薪", profile.hourlyRate > 0 ? <span key="r" className="font-mono-num">NT$ {profile.hourlyRate}</span> : "—"],
@@ -69,8 +75,8 @@ export default async function AdminTeacherDetailPage({
       ),
     ],
     ["一句話介紹", profile.headline || "—"],
-    ["自我介紹", <span key="b" className="whitespace-pre-line">{profile.bio || "—"}</span>],
-    ["學經歷", <span key="e" className="whitespace-pre-line">{profile.education || "—"}</span>],
+    ["教學特色", <span key="b" className="whitespace-pre-line">{profile.bio || "—"}</span>],
+    ["其他經歷", <span key="e" className="whitespace-pre-line">{profile.education || "—"}</span>],
   ];
 
   return (
@@ -94,6 +100,12 @@ export default async function AdminTeacherDetailPage({
         footer={<span>REVIEW // 核准後才會出現在老師列表</span>}
         bodyClassName="space-y-5"
       >
+        <TeacherPhoto
+          userId={teacher.id}
+          name={teacher.name}
+          photoUpdatedAt={profile.photoUpdatedAt}
+          className="h-32 w-32"
+        />
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[120px_1fr]">
           {fields.map(([k, v]) => (
             <div key={k} className="contents">
