@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { HudCard, HudEmpty, HudPanel, HudTag } from "@/components/hud";
+import { TeacherPhoto } from "@/components/teacher-photo";
 import { db } from "@/lib/db";
 import { SUBJECTS } from "@/lib/subjects";
 
@@ -22,6 +23,8 @@ export default async function TeachersPage({
           OR: [
             { headline: { contains: keyword, mode: "insensitive" } },
             { bio: { contains: keyword, mode: "insensitive" } },
+            { university: { contains: keyword, mode: "insensitive" } },
+            { highSchool: { contains: keyword, mode: "insensitive" } },
             { user: { name: { contains: keyword, mode: "insensitive" } } },
           ],
         }
@@ -30,7 +33,15 @@ export default async function TeachersPage({
 
   const teachers = await db.teacherProfile.findMany({
     where,
-    include: { user: { select: { id: true, name: true } } },
+    select: {
+      id: true,
+      headline: true,
+      hourlyRate: true,
+      subjects: true,
+      university: true,
+      photoUpdatedAt: true,
+      user: { select: { id: true, name: true } },
+    },
     orderBy: { updatedAt: "desc" },
   });
 
@@ -58,7 +69,7 @@ export default async function TeachersPage({
         <input
           name="q"
           defaultValue={keyword ?? ""}
-          placeholder="搜尋老師姓名或介紹"
+          placeholder="搜尋老師姓名、學校或介紹"
           className="input min-w-40 flex-1"
         />
         <button className="btn-primary">搜尋</button>
@@ -71,7 +82,14 @@ export default async function TeachersPage({
           {teachers.map((t) => (
             <li key={t.id}>
               <Link href={`/teachers/${t.user.id}`} className="group block h-full">
-                <HudCard className="h-full transition-colors group-hover:bg-sky-50/60">
+                <HudCard className="flex h-full gap-3 transition-colors group-hover:bg-sky-50/60">
+                  <TeacherPhoto
+                    userId={t.user.id}
+                    name={t.user.name}
+                    photoUpdatedAt={t.photoUpdatedAt}
+                    className="h-16 w-16"
+                  />
+                  <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-lg font-bold text-slate-900 group-hover:text-sky-700">{t.user.name}</h3>
                     <span className="shrink-0 text-right">
@@ -79,11 +97,13 @@ export default async function TeachersPage({
                       <span className="text-xs text-slate-500"> / 小時</span>
                     </span>
                   </div>
+                  {t.university && <p className="text-xs font-bold text-orange-700">{t.university}</p>}
                   <p className="mt-1 text-sm text-slate-600">{t.headline}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {t.subjects.map((s) => (
                       <HudTag key={s}>{s}</HudTag>
                     ))}
+                  </div>
                   </div>
                 </HudCard>
               </Link>
