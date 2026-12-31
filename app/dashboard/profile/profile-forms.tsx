@@ -195,20 +195,6 @@ export function TeacherProfileForm({
             />
           </div>
         </div>
-        <div>
-          <label className="label" htmlFor="gsatScore">
-            學測成績
-          </label>
-          <input
-            id="gsatScore"
-            name="gsatScore"
-            defaultValue={defaults.gsatScore}
-            maxLength={100}
-            required
-            placeholder="例如：國文 14、英文 15、數學A 15、自然 14、社會 13"
-            className="input"
-          />
-        </div>
         <fieldset>
           <legend className="label">教學科目（最多 5 個）</legend>
           <div className="flex flex-wrap gap-2">
@@ -260,7 +246,7 @@ export function TeacherProfileForm({
         </div>
         <div>
           <label className="label" htmlFor="education">
-            其他經歷（選填）
+            學經歷（選填）
           </label>
           <textarea
             id="education"
@@ -268,16 +254,30 @@ export function TeacherProfileForm({
             rows={3}
             defaultValue={defaults.education}
             maxLength={500}
-            placeholder="家教或補習班經驗、競賽、證照…"
+            placeholder="家教或補習班經驗、競賽、證照；想展示學測成績也可以寫在這裡"
             className="input"
           />
         </div>
       </fieldset>
 
       <fieldset className="space-y-4 border-t border-dashed border-slate-300 pt-5">
-        <legend className="sr-only">聯絡資料</legend>
+        <legend className="sr-only">不公開資料</legend>
         <div className="font-hud text-xs font-bold tracking-wider text-orange-700">
-          PRIVATE // 聯絡資料（只有平台管理員看得到，不會公開）
+          PRIVATE // 不公開資料（只有平台管理員看得到）
+        </div>
+        <div>
+          <label className="label" htmlFor="gsatScore">
+            學測成績（不會公開揭露，如需展示需自行填寫在學經歷）
+          </label>
+          <input
+            id="gsatScore"
+            name="gsatScore"
+            defaultValue={defaults.gsatScore}
+            maxLength={100}
+            required
+            placeholder="例如：國文 14、英文 15、數學A 15、自然 14、社會 13"
+            className="input"
+          />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

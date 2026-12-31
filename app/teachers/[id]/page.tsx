@@ -61,13 +61,12 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
             </div>
           </div>
           <HudDivider />
-          {(profile.highSchool || profile.university || profile.gsatScore) && (
+          {(profile.highSchool || profile.university) && (
             <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[96px_1fr]">
               {(
                 [
                   ["大學", profile.university],
                   ["高中", profile.highSchool],
-                  ["學測", profile.gsatScore],
                 ] as const
               )
                 .filter(([, v]) => v)
@@ -85,7 +84,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
           </div>
           {profile.education && (
             <div className="space-y-2">
-              <HudLabel code="BACKGROUND">其他經歷</HudLabel>
+              <HudLabel code="BACKGROUND">學經歷</HudLabel>
               <p className="text-sm leading-relaxed whitespace-pre-line text-slate-700">{profile.education}</p>
             </div>
           )}
