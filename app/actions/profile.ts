@@ -19,7 +19,7 @@ const teacherSchema = z.object({
   gsatScore: z.string().trim().min(1, "請輸入學測成績").max(100, "學測成績最多 100 字"),
   headline: z.string().trim().min(1, "請輸入一句話介紹").max(80, "一句話介紹最多 80 字"),
   bio: z.string().trim().min(1, "請輸入教學特色").max(2000, "教學特色最多 2000 字"),
-  education: z.string().trim().max(500, "其他經歷最多 500 字"),
+  education: z.string().trim().max(500, "學經歷最多 500 字"),
   address: z.string().trim().max(200, "通訊地址最多 200 字"),
   hourlyRate: z.coerce
     .number({ message: "請輸入時薪" })

@@ -58,7 +58,7 @@ export default async function AdminTeacherDetailPage({
     ["通訊地址", profile.address || "—"],
     ["就讀高中", profile.highSchool || "—"],
     ["就讀大學", profile.university || "—"],
-    ["學測成績", profile.gsatScore || "—"],
+    ["學測成績（不公開）", profile.gsatScore || "—"],
     ["註冊時間", <span key="c" className="font-mono-num">{formatDateTime(teacher.createdAt)}</span>],
     ["檔案更新", <span key="u" className="font-mono-num">{formatDateTime(profile.updatedAt)}</span>],
     ["時薪", profile.hourlyRate > 0 ? <span key="r" className="font-mono-num">NT$ {profile.hourlyRate}</span> : "—"],
@@ -76,7 +76,7 @@ export default async function AdminTeacherDetailPage({
     ],
     ["一句話介紹", profile.headline || "—"],
     ["教學特色", <span key="b" className="whitespace-pre-line">{profile.bio || "—"}</span>],
-    ["其他經歷", <span key="e" className="whitespace-pre-line">{profile.education || "—"}</span>],
+    ["學經歷", <span key="e" className="whitespace-pre-line">{profile.education || "—"}</span>],
   ];
 
   return (
